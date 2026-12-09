@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { mainNav, siteConfig } from "@/config/site";
 import { whatsappUrl } from "@/lib/whatsapp-url";
-import { BagIcon, CloseIcon, MenuIcon, WhatsAppIcon } from "@/components/icons";
+import { BagIcon, CloseIcon, InstagramIcon, MenuIcon, TikTokIcon, WhatsAppIcon } from "@/components/icons";
 import { useCart } from "@/components/cart/cart-context";
 
 export function SiteHeader() {
@@ -67,6 +67,24 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-3">
+          <a
+            href={siteConfig.instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Instagram"
+            className="hidden size-11 place-items-center rounded-full border border-gold-400/40 text-gold-100 transition hover:border-gold-300 hover:bg-gold-400/10 md:grid"
+          >
+            <InstagramIcon className="size-4" />
+          </a>
+          <a
+            href={siteConfig.tiktokUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="TikTok"
+            className="hidden size-11 place-items-center rounded-full border border-gold-400/40 text-gold-100 transition hover:border-gold-300 hover:bg-gold-400/10 md:grid"
+          >
+            <TikTokIcon className="size-4" />
+          </a>
           <button
             type="button"
             onClick={() => {
@@ -133,6 +151,14 @@ export function SiteHeader() {
                 </Link>
               </li>
             ))}
+            <li className="mt-4 flex items-center gap-4">
+              <a href={siteConfig.instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="grid size-12 place-items-center rounded-full border border-gold-400/40 text-gold-100">
+                <InstagramIcon className="size-5" />
+              </a>
+              <a href={siteConfig.tiktokUrl} target="_blank" rel="noopener noreferrer" aria-label="TikTok" className="grid size-12 place-items-center rounded-full border border-gold-400/40 text-gold-100">
+                <TikTokIcon className="size-5" />
+              </a>
+            </li>
           </ul>
         </nav>
       </div>

@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { catalogBestPrice } from "@/lib/pricing-display";
 import type { Product } from "@/lib/types";
-import { SearchIcon } from "@/components/icons";
+import { ArrowLeftIcon, ArrowRightIcon, SearchIcon } from "@/components/icons";
 import { ProductCard } from "./product-card";
 
 type SortKey = "destacados" | "precio-asc" | "precio-desc" | "nombre";
@@ -34,6 +34,8 @@ const readBrandParam = () => new URLSearchParams(window.location.search).get("ma
 export function CatalogExplorer({ products }: { products: Product[] }) {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortKey>("destacados");
+  const brandsRef = useRef<HTMLDivElement>(null);
+  const [brandEdges, setBrandEdges] = useState({ left: false, right: false });
 
   const brands = useMemo(() => {
     const counts = new Map<string, { slug: string; name: string; count: number }>();
@@ -47,6 +49,43 @@ export function CatalogExplorer({ products }: { products: Product[] }) {
 
   const brandParam = useSyncExternalStore(subscribeToUrl, readBrandParam, () => null);
   const brand = brandParam && brands.some((b) => b.slug === brandParam) ? brandParam : null;
+
+  useEffect(() => {
+    const el = brandsRef.current;
+    if (!el) return;
+
+    const update = () => {
+      setBrandEdges({
+        left: el.scrollLeft > 4,
+        right: el.scrollLeft + el.clientWidth < el.scrollWidth - 4,
+      });
+    };
+
+    const onWheel = (event: WheelEvent) => {
+      if (el.scrollWidth <= el.clientWidth + 4) return;
+      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      const max = el.scrollWidth - el.clientWidth;
+      const atStart = el.scrollLeft <= 0 && event.deltaY < 0;
+      const atEnd = el.scrollLeft >= max - 1 && event.deltaY > 0;
+      if (atStart || atEnd) return;
+      el.scrollLeft += event.deltaY;
+      event.preventDefault();
+    };
+
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    el.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("resize", update);
+    return () => {
+      el.removeEventListener("scroll", update);
+      el.removeEventListener("wheel", onWheel);
+      window.removeEventListener("resize", update);
+    };
+  }, [brands.length]);
+
+  const scrollBrands = (direction: -1 | 1) => {
+    brandsRef.current?.scrollBy({ left: direction * 280, behavior: "smooth" });
+  };
 
   const selectBrand = (slug: string | null) => {
     const url = new URL(window.location.href);
@@ -112,15 +151,40 @@ export function CatalogExplorer({ products }: { products: Product[] }) {
           </label>
         </div>
 
-        <div className="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]" role="group" aria-label="Filtrar por marca">
-          <button type="button" className={chip(brand === null)} onClick={() => selectBrand(null)}>
-            Todas ({products.length})
+        <div className="relative mt-3 min-w-0">
+          <button
+            type="button"
+            aria-label="Ver marcas anteriores"
+            disabled={!brandEdges.left}
+            onClick={() => scrollBrands(-1)}
+            className="absolute top-1/2 left-0 z-10 hidden size-8 -translate-y-1/2 place-items-center rounded-full border border-gold-400/30 bg-ink-950/90 text-gold-100 transition enabled:hover:border-gold-300 disabled:opacity-30 md:grid"
+          >
+            <ArrowLeftIcon className="size-4" />
           </button>
-          {brands.map((b) => (
-            <button key={b.slug} type="button" className={chip(brand === b.slug)} onClick={() => selectBrand(b.slug)}>
-              {b.name} ({b.count})
+          <div
+            ref={brandsRef}
+            className="flex min-w-0 gap-2 overflow-x-auto scroll-smooth pb-1 [scrollbar-color:rgba(201,162,90,0.45)_transparent] [scrollbar-width:thin] md:px-10"
+            role="group"
+            aria-label="Filtrar por marca"
+          >
+            <button type="button" className={chip(brand === null)} onClick={() => selectBrand(null)}>
+              Todas ({products.length})
             </button>
-          ))}
+            {brands.map((b) => (
+              <button key={b.slug} type="button" className={chip(brand === b.slug)} onClick={() => selectBrand(b.slug)}>
+                {b.name} ({b.count})
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            aria-label="Ver más marcas"
+            disabled={!brandEdges.right}
+            onClick={() => scrollBrands(1)}
+            className="absolute top-1/2 right-0 z-10 hidden size-8 -translate-y-1/2 place-items-center rounded-full border border-gold-400/30 bg-ink-950/90 text-gold-100 transition enabled:hover:border-gold-300 disabled:opacity-30 md:grid"
+          >
+            <ArrowRightIcon className="size-4" />
+          </button>
         </div>
       </div>
 
