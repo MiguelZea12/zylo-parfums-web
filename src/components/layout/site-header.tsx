@@ -5,13 +5,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { mainNav, siteConfig } from "@/config/site";
-import { whatsappUrl } from "@/lib/whatsapp";
-import { CloseIcon, MenuIcon, WhatsAppIcon } from "@/components/icons";
+import { whatsappUrl } from "@/lib/whatsapp-url";
+import { BagIcon, CloseIcon, MenuIcon, WhatsAppIcon } from "@/components/icons";
+import { useCart } from "@/components/cart/cart-context";
 
 export function SiteHeader() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const { count, setOpen: setCartOpen } = useCart();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -65,6 +67,26 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              setCartOpen(true);
+            }}
+            aria-label={
+              count
+                ? `Abrir carrito, ${count} ${count === 1 ? "unidad" : "unidades"}`
+                : "Abrir carrito"
+            }
+            className="relative grid size-11 place-items-center rounded-full border border-gold-400/40 text-gold-100 transition hover:border-gold-300 hover:bg-gold-400/10"
+          >
+            <BagIcon className="size-5" />
+            {count > 0 && (
+              <span className="absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full bg-gold-300 px-1 text-[0.65rem] font-semibold text-ink-950">
+                {count > 99 ? "99+" : count}
+              </span>
+            )}
+          </button>
           <a
             href={whatsappUrl(`Hola ${siteConfig.name} 👋, quiero información sobre sus perfumes.`)}
             target="_blank"

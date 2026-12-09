@@ -5,7 +5,9 @@ import { useMemo, useState } from "react";
 import { siteConfig } from "@/config/site";
 import { formatPrice } from "@/lib/format";
 import type { Product } from "@/lib/types";
-import { orderMessage, unitPriceFor, whatsappUrl } from "@/lib/whatsapp";
+import { listUnitPrice, pricingFromDisplay } from "@/lib/pricing-display";
+import { orderMessage } from "@/lib/whatsapp-messages";
+import { whatsappUrl } from "@/lib/whatsapp-url";
 import { MinusIcon, PlusIcon, SearchIcon, TrashIcon, WhatsAppIcon } from "@/components/icons";
 
 const normalize = (value: string) =>
@@ -28,8 +30,14 @@ export function ComboBuilder({ products }: { products: Product[] }) {
     .map(([id, quantity]) => ({ product: byId.get(Number(id))!, quantity }))
     .filter((item) => item.product && item.quantity > 0);
   const totalUnits = items.reduce((sum, item) => sum + item.quantity, 0);
-  const total = items.reduce((sum, { product, quantity }) => sum + unitPriceFor(product, totalUnits) * quantity, 0);
-  const regularTotal = items.reduce((sum, { product, quantity }) => sum + product.priceUnit * quantity, 0);
+  const total = items.reduce(
+    (sum, { product, quantity }) => sum + pricingFromDisplay(product, totalUnits).salePrice * quantity,
+    0,
+  );
+  const listTotal = items.reduce(
+    (sum, { product, quantity }) => sum + listUnitPrice(product, totalUnits) * quantity,
+    0,
+  );
   const min = siteConfig.wholesaleMinUnits;
   const progress = Math.min(100, (totalUnits / min) * 100);
 
@@ -71,7 +79,8 @@ export function ComboBuilder({ products }: { products: Product[] }) {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm text-cream">{p.name}</span>
                   <span className="block truncate text-[0.68rem] text-cream/45">
-                    {p.brand.name} · {formatPrice(p.priceWholesale ?? p.priceUnit)} por mayor
+                    {p.brand.name} · {formatPrice(p.displayWholesalePrice ?? p.priceWholesale ?? p.displayUnitPrice)} por
+                    mayor
                   </span>
                 </span>
                 <span className="grid size-8 shrink-0 place-items-center rounded-full border border-gold-400/30 text-gold-200 transition group-hover:bg-gold-300 group-hover:text-ink-950">
@@ -111,7 +120,9 @@ export function ComboBuilder({ products }: { products: Product[] }) {
               <li key={product.id} className="flex items-center gap-3 border-b border-gold-400/10 pb-3">
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm text-cream">{product.name}</p>
-                  <p className="text-[0.68rem] text-cream/45">{formatPrice(unitPriceFor(product, totalUnits))} c/u</p>
+                  <p className="text-[0.68rem] text-cream/45">
+                    {formatPrice(pricingFromDisplay(product, totalUnits).salePrice)} c/u
+                  </p>
                 </div>
                 <div className="flex items-center rounded-full border border-gold-400/20">
                   <button type="button" className="grid size-8 place-items-center text-gold-200" onClick={() => change(product.id, -1)} aria-label={`Quitar una unidad de ${product.name}`}>
@@ -130,8 +141,8 @@ export function ComboBuilder({ products }: { products: Product[] }) {
         <div className="mt-6 flex items-baseline justify-between">
           <span className="text-xs tracking-[0.2em] text-cream/55 uppercase">Total</span>
           <span className="text-right">
-            {total < regularTotal && (
-              <span className="mr-2 text-sm text-cream/35 line-through">{formatPrice(regularTotal)}</span>
+            {total < listTotal && (
+              <span className="mr-2 text-sm text-cream/35 line-through">{formatPrice(listTotal)}</span>
             )}
             <span className="text-gold font-display text-2xl font-semibold">{formatPrice(total)}</span>
           </span>

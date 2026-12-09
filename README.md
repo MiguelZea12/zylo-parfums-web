@@ -23,7 +23,9 @@ npm run dev
 - `supabase/migrations/` — esquema: `brands`, `products`, enums `product_gender` / `product_type`, RLS de solo lectura pública (solo productos con `is_active = true`).
 - `supabase/seed/catalog.json` — catálogo extraído del PDF. Para regenerar el SQL: `node scripts/build-seed.mjs` → `supabase/seed/seed.sql` (idempotente, hace *upsert* por `slug`).
 
-Los productos se editan desde el Table Editor de Supabase. El sitio cachea el catálogo 1 hora; para ver cambios al instante:
+**Panel admin:** proyecto hermano `zylo_parfums_admin` (puerto 3001) con login, CRUD de productos y marcas en Supabase. Tras guardar, invalida la caché de esta web vía `REVALIDATE_SECRET`.
+
+Los productos también se pueden editar desde el Table Editor de Supabase. El sitio cachea el catálogo 1 hora; para ver cambios al instante:
 
 ```bash
 curl -X POST https://tu-dominio.com/api/revalidate -H "Authorization: Bearer $REVALIDATE_SECRET"

@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { siteConfig } from "@/config/site";
-import { whatsappUrl } from "@/lib/whatsapp";
+import { whatsappUrl } from "@/lib/whatsapp-url";
 import { WhatsAppIcon } from "@/components/icons";
 
 const reasons = ["Quiero comprar", "Pedido por mayor", "Recomendación de perfume", "Otro"] as const;

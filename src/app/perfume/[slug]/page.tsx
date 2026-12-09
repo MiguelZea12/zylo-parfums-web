@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getAllProducts, getProductBySlug, getRelatedProducts } from "@/lib/catalog";
 import { genderLabels, type Product } from "@/lib/types";
+import { PromoBadge, promoOfferText } from "@/components/product/product-price";
 import { ArrowLeftIcon } from "@/components/icons";
 import { OrderPanel } from "@/components/product/order-panel";
 import { ProductCard } from "@/components/product/product-card";
@@ -60,7 +61,8 @@ async function PerfumeDetail({ params }: Pick<PageProps<"/perfume/[slug]">, "par
 
           <div className="mt-8 grid gap-10 lg:grid-cols-2 lg:gap-16">
             <div className="relative">
-              <div className="border-gold-gradient sticky top-28 aspect-square overflow-hidden rounded-3xl">
+              <div className="border-gold-gradient relative sticky top-28 aspect-square overflow-hidden rounded-3xl">
+                <PromoBadge product={product} />
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_55%,rgba(220,184,115,0.22),transparent_60%)]" />
                 <div className="absolute bottom-[12%] left-1/2 h-6 w-1/2 -translate-x-1/2 rounded-[50%] bg-black/70 blur-xl" />
                 {product.imagePath && (
@@ -91,6 +93,11 @@ async function PerfumeDetail({ params }: Pick<PageProps<"/perfume/[slug]">, "par
                   {product.volumeMl && (
                     <span className="rounded-full border border-gold-400/25 px-2.5 py-0.5 text-[0.6rem] tracking-[0.2em] text-cream/60 uppercase">
                       {product.volumeMl} ml
+                    </span>
+                  )}
+                  {product.displayOnSale && promoOfferText(product, "unit") && (
+                    <span className="rounded-full border border-red-400/35 bg-red-950/40 px-2.5 py-0.5 text-[0.6rem] tracking-[0.2em] text-red-200 uppercase">
+                      {promoOfferText(product, "unit")}
                     </span>
                   )}
                 </div>

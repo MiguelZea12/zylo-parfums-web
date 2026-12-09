@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { mainNav, siteConfig } from "@/config/site";
-import { whatsappUrl } from "@/lib/whatsapp";
+import { whatsappUrl } from "@/lib/whatsapp-url";
 import { InstagramIcon, TikTokIcon, WhatsAppIcon } from "@/components/icons";
 
 export function SiteFooter() {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useSyncExternalStore } from "react";
+import { catalogBestPrice } from "@/lib/pricing-display";
 import type { Product } from "@/lib/types";
 import { SearchIcon } from "@/components/icons";
 import { ProductCard } from "./product-card";
@@ -66,8 +67,8 @@ export function CatalogExplorer({ products }: { products: Product[] }) {
       return haystack.includes(q);
     });
     const sorted = [...filtered];
-    if (sort === "precio-asc") sorted.sort((a, b) => a.priceUnit - b.priceUnit);
-    if (sort === "precio-desc") sorted.sort((a, b) => b.priceUnit - a.priceUnit);
+    if (sort === "precio-asc") sorted.sort((a, b) => catalogBestPrice(a) - catalogBestPrice(b));
+    if (sort === "precio-desc") sorted.sort((a, b) => catalogBestPrice(b) - catalogBestPrice(a));
     if (sort === "nombre") sorted.sort((a, b) => a.name.localeCompare(b.name, "es"));
     if (sort === "destacados") sorted.sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured));
     return sorted;

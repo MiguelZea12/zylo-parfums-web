@@ -45,6 +45,12 @@ export type Database = {
           brand_id: number
           created_at: string
           description: string | null
+          discount_active: boolean
+          discount_end: string | null
+          discount_pct: number | null
+          discount_scope: string
+          discount_start: string | null
+          promo_unit_at_wholesale: boolean
           gender: Database["public"]["Enums"]["product_gender"]
           id: number
           image_path: string | null
@@ -70,6 +76,7 @@ export type Database = {
           brand_id: number
           created_at?: string
           description?: string | null
+          discount_scope?: string
           gender: Database["public"]["Enums"]["product_gender"]
           id?: never
           image_path?: string | null
@@ -84,6 +91,7 @@ export type Database = {
           price_unit: number
           price_wholesale?: number | null
           product_type?: Database["public"]["Enums"]["product_type"]
+          promo_unit_at_wholesale?: boolean
           slug: string
           sort_order?: number
           updated_at?: string
@@ -94,6 +102,7 @@ export type Database = {
           brand_id?: number
           created_at?: string
           description?: string | null
+          discount_scope?: string
           gender?: Database["public"]["Enums"]["product_gender"]
           id?: never
           image_path?: string | null
@@ -108,6 +117,7 @@ export type Database = {
           price_unit?: number
           price_wholesale?: number | null
           product_type?: Database["public"]["Enums"]["product_type"]
+          promo_unit_at_wholesale?: boolean
           slug?: string
           sort_order?: number
           updated_at?: string

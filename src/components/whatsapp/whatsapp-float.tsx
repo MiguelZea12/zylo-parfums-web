@@ -1,5 +1,5 @@
 import { siteConfig } from "@/config/site";
-import { whatsappUrl } from "@/lib/whatsapp";
+import { whatsappUrl } from "@/lib/whatsapp-url";
 import { WhatsAppIcon } from "@/components/icons";
 
 export function WhatsAppFloat() {

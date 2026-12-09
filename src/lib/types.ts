@@ -11,6 +11,8 @@ export type Brand = {
 
 export type BrandWithCount = Brand & { productCount: number };
 
+export type DiscountScope = "both" | "unit" | "wholesale";
+
 export type Product = {
   id: number;
   slug: string;
@@ -26,10 +28,27 @@ export type Product = {
   occasions: string[];
   priceUnit: number;
   priceWholesale: number | null;
+  discountPct: number | null;
+  discountActive: boolean;
+  discountStart: string | null;
+  discountEnd: string | null;
+  discountScope: DiscountScope;
+  promoUnitAtWholesale: boolean;
   volumeMl: number | null;
   imagePath: string | null;
   isFeatured: boolean;
   brand: Brand;
+  /** Precio unitario efectivo al revalidar caché (detalle al por menor). */
+  displayUnitPrice: number;
+  displayListUnitPrice: number;
+  displayOnSale: boolean;
+  displayUnitPercentOff: number | null;
+  displayUnitPromoLabel: "percent" | "wholesale_price" | null;
+  displayWholesalePrice: number | null;
+  displayWholesaleListPrice: number | null;
+  displayWholesaleOnSale: boolean;
+  displayWholesalePercentOff: number | null;
+  displayWholesalePromoLabel: "percent" | "wholesale_price" | null;
 };
 
 export const genderLabels: Record<Gender, string> = {

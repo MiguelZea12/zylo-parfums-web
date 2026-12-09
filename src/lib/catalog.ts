@@ -1,4 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
+import { attachDisplayPricing } from "./pricing";
 import { supabase } from "./supabase";
 import type { BrandWithCount, Gender, Product } from "./types";
 
@@ -7,6 +8,8 @@ export const CATALOG_TAG = "catalog";
 const PRODUCT_COLUMNS = `
   id, slug, name, gender, product_type, description, accords, notes,
   notes_top, notes_heart, notes_base, occasions, price_unit, price_wholesale,
+  discount_pct, discount_active, discount_start, discount_end,
+  discount_scope, promo_unit_at_wholesale,
   volume_ml, image_path, is_featured,
   brand:brands!inner ( id, name, slug )
 `;
@@ -23,7 +26,11 @@ export async function getAllProducts(): Promise<Product[]> {
 
   if (error) throw new Error(`No se pudo cargar el catálogo: ${error.message}`);
 
-  return data.map((row) => ({
+  const pricedAt = new Date();
+
+  return data.map((row) =>
+    attachDisplayPricing(
+      {
     id: row.id,
     slug: row.slug,
     name: row.name,
@@ -38,11 +45,21 @@ export async function getAllProducts(): Promise<Product[]> {
     occasions: row.occasions,
     priceUnit: Number(row.price_unit),
     priceWholesale: row.price_wholesale === null ? null : Number(row.price_wholesale),
+    discountPct: row.discount_pct === null ? null : Number(row.discount_pct),
+    discountActive: row.discount_active,
+    discountStart: row.discount_start,
+    discountEnd: row.discount_end,
+    discountScope:
+      row.discount_scope === "unit" || row.discount_scope === "wholesale" ? row.discount_scope : "both",
+    promoUnitAtWholesale: row.promo_unit_at_wholesale ?? false,
     volumeMl: row.volume_ml,
     imagePath: row.image_path,
     isFeatured: row.is_featured,
     brand: row.brand,
-  }));
+      },
+      pricedAt,
+    ),
+  );
 }
 
 export async function getPerfumesByGender(gender: Exclude<Gender, "unisex">) {

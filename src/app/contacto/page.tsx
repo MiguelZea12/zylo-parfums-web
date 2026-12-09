@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
-import { whatsappUrl } from "@/lib/whatsapp";
+import { whatsappUrl } from "@/lib/whatsapp-url";
 import { ContactForm } from "@/components/contact/contact-form";
 import { InstagramIcon, TikTokIcon, WhatsAppIcon } from "@/components/icons";
 import { PageHero } from "@/components/ui/page-hero";
