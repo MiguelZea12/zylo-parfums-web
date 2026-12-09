@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Zylo Parfums · Web
 
-## Getting Started
+Catálogo de perfumes calidad 1.1 hecho con Next.js 16 (App Router, Cache Components), TypeScript, Tailwind CSS 4, Three.js (hero 3D) y Supabase.
 
-First, run the development server:
+## Puesta en marcha
 
 ```bash
+npm install
+cp .env.example .env.local   # completa las variables
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Variable | Descripción |
+| --- | --- |
+| `SUPABASE_URL` / `SUPABASE_PUBLISHABLE_KEY` | Proyecto `zylo_web` (clave publicable, solo lectura por RLS) |
+| `NEXT_PUBLIC_SITE_URL` | URL pública del sitio (se usa en los mensajes de WhatsApp y el sitemap) |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | Número en formato internacional sin `+` (ej. `593991234567`) |
+| `NEXT_PUBLIC_INSTAGRAM_URL` / `NEXT_PUBLIC_TIKTOK_URL` | Opcionales; si están vacías no se muestran |
+| `REVALIDATE_SECRET` | Secreto para `POST /api/revalidate` |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Base de datos
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `supabase/migrations/` — esquema: `brands`, `products`, enums `product_gender` / `product_type`, RLS de solo lectura pública (solo productos con `is_active = true`).
+- `supabase/seed/catalog.json` — catálogo extraído del PDF. Para regenerar el SQL: `node scripts/build-seed.mjs` → `supabase/seed/seed.sql` (idempotente, hace *upsert* por `slug`).
 
-## Learn More
+Los productos se editan desde el Table Editor de Supabase. El sitio cachea el catálogo 1 hora; para ver cambios al instante:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+curl -X POST https://tu-dominio.com/api/revalidate -H "Authorization: Bearer $REVALIDATE_SECRET"
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Para ocultar un perfume sin borrarlo, pon `is_active = false`. Las imágenes viven en `public/perfumes/<slug>.webp` y se referencian en `products.image_path`.
