@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { getAllProducts, getProductBySlug, getRelatedProducts } from "@/lib/catalog";
+import { getActiveProductSlugs, getProductBySlug, getRelatedProducts } from "@/lib/catalog";
 import { genderLabels, type Product } from "@/lib/types";
 import { PromoBadge, promoOfferText } from "@/components/product/product-price";
 import { ArrowLeftIcon } from "@/components/icons";
@@ -11,8 +11,8 @@ import { OrderPanel } from "@/components/product/order-panel";
 import { ProductCard } from "@/components/product/product-card";
 
 export async function generateStaticParams() {
-  const products = await getAllProducts();
-  return products.map((p) => ({ slug: p.slug }));
+  const slugs = await getActiveProductSlugs();
+  return slugs.map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/perfume/[slug]">): Promise<Metadata> {

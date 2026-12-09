@@ -1,4 +1,4 @@
-import { cacheLife, cacheTag } from "next/cache";
+import { connection } from "next/server";
 import { attachDisplayPricing } from "./pricing";
 import { supabase } from "./supabase";
 import type { BrandWithCount, Gender, Product } from "./types";
@@ -14,18 +14,34 @@ const PRODUCT_COLUMNS = `
   brand:brands!inner ( id, name, slug )
 `;
 
-export async function getAllProducts(): Promise<Product[]> {
-  "use cache";
-  cacheLife("hours");
-  cacheTag(CATALOG_TAG);
-
+async function queryProducts() {
   const { data, error } = await supabase
     .from("products")
     .select(PRODUCT_COLUMNS)
+    .eq("is_active", true)
     .order("sort_order", { ascending: true });
 
   if (error) throw new Error(`No se pudo cargar el catálogo: ${error.message}`);
+  return data;
+}
 
+/** Slugs vigentes, sin precios. Sirve para generar rutas en el build. */
+export async function getActiveProductSlugs() {
+  const { data, error } = await supabase.from("products").select("slug").eq("is_active", true);
+  if (error) throw new Error(`No se pudo cargar el catálogo: ${error.message}`);
+  return data.map((row) => row.slug);
+}
+
+export async function getActiveBrandSlugs() {
+  const { data, error } = await supabase.from("brands").select("slug").eq("is_active", true);
+  if (error) throw new Error(`No se pudieron cargar las marcas: ${error.message}`);
+  return data.map((row) => row.slug);
+}
+
+/** Lee el catálogo en cada visita, así un borrado en la base deja de verse al recargar. */
+export async function getAllProducts(): Promise<Product[]> {
+  await connection();
+  const data = await queryProducts();
   const pricedAt = new Date();
 
   return data.map((row) =>

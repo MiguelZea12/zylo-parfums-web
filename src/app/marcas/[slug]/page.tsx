@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { getBrands, getBrandWithProducts } from "@/lib/catalog";
+import { getActiveBrandSlugs, getBrandWithProducts } from "@/lib/catalog";
 import { ArrowLeftIcon } from "@/components/icons";
 import { ProductCard } from "@/components/product/product-card";
 import { PageHero } from "@/components/ui/page-hero";
 
 export async function generateStaticParams() {
-  const brands = await getBrands();
-  return brands.map((b) => ({ slug: b.slug }));
+  const slugs = await getActiveBrandSlugs();
+  return slugs.map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/marcas/[slug]">): Promise<Metadata> {

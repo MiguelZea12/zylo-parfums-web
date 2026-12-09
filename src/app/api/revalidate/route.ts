@@ -7,6 +7,6 @@ export async function POST(request: Request) {
   if (!secret || auth !== `Bearer ${secret}`) {
     return Response.json({ ok: false }, { status: 401 });
   }
-  revalidateTag(CATALOG_TAG, "max");
+  revalidateTag(CATALOG_TAG, { expire: 0 });
   return Response.json({ ok: true });
 }
