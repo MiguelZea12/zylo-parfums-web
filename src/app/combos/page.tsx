@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { siteConfig } from "@/config/site";
 import { getAllProducts, getCombos } from "@/lib/catalog";
 import { ComboBuilder } from "@/components/combo/combo-builder";
 import { ProductCard } from "@/components/product/product-card";
+import { CatalogFallback } from "@/components/ui/catalog-fallback";
 import { PageHero } from "@/components/ui/page-hero";
 import { SectionHeading } from "@/components/ui/section-heading";
 
@@ -11,10 +13,7 @@ export const metadata: Metadata = {
   description: `Sets de perfumes y precio por mayor desde ${siteConfig.wholesaleMinUnits} unidades variadas. Arma tu combo y pídelo por WhatsApp.`,
 };
 
-export default async function CombosPage() {
-  const [combos, products] = await Promise.all([getCombos(), getAllProducts()]);
-  const perfumes = products.filter((p) => p.productType === "perfume");
-
+export default function CombosPage() {
   return (
     <>
       <PageHero
@@ -26,7 +25,19 @@ export default async function CombosPage() {
         }
         description={`Sets listos para regalar y precio por mayor desde ${siteConfig.wholesaleMinUnits} unidades variadas.`}
       />
+      <Suspense fallback={<CatalogFallback />}>
+        <CombosContent />
+      </Suspense>
+    </>
+  );
+}
 
+async function CombosContent() {
+  const [combos, products] = await Promise.all([getCombos(), getAllProducts()]);
+  const perfumes = products.filter((p) => p.productType === "perfume");
+
+  return (
+    <>
       <section className="mx-auto mt-14 max-w-7xl px-5 sm:px-8">
         <SectionHeading eyebrow="Sets" title="Listos para regalar" />
         <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 xl:grid-cols-4">

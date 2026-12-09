@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { getPerfumesByGender } from "@/lib/catalog";
 import { CatalogExplorer } from "@/components/product/catalog-explorer";
+import { CatalogFallback } from "@/components/ui/catalog-fallback";
 import { PageHero } from "@/components/ui/page-hero";
 
 export const metadata: Metadata = {
@@ -9,8 +11,7 @@ export const metadata: Metadata = {
     "Perfumes de hombre calidad 1.1: Jean Paul Gaultier, Dior, Paco Rabanne, Armaf, Lattafa y más. Precio por unidad y por mayor.",
 };
 
-export default async function HombrePage() {
-  const products = await getPerfumesByGender("hombre");
+export default function HombrePage() {
   return (
     <>
       <PageHero
@@ -22,7 +23,14 @@ export default async function HombrePage() {
         }
         description="Fragancias intensas, frescas y seductoras para cada momento: oficina, citas o la noche."
       />
-      <CatalogExplorer products={products} />
+      <Suspense fallback={<CatalogFallback />}>
+        <HombreCatalog />
+      </Suspense>
     </>
   );
+}
+
+async function HombreCatalog() {
+  const products = await getPerfumesByGender("hombre");
+  return <CatalogExplorer products={products} />;
 }

@@ -1,4 +1,4 @@
-import { connection } from "next/server";
+import { cacheLife, cacheTag } from "next/cache";
 import { attachDisplayPricing } from "./pricing";
 import { supabase } from "./supabase";
 import type { BrandWithCount, Gender, Product } from "./types";
@@ -38,12 +38,7 @@ export async function getActiveBrandSlugs() {
   return data.map((row) => row.slug);
 }
 
-/** Lee el catálogo en cada visita, así un borrado en la base deja de verse al recargar. */
-export async function getAllProducts(): Promise<Product[]> {
-  await connection();
-  const data = await queryProducts();
-  const pricedAt = new Date();
-
+function toProducts(data: Awaited<ReturnType<typeof queryProducts>>, pricedAt: Date): Product[] {
   return data.map((row) =>
     attachDisplayPricing(
       {
@@ -76,6 +71,14 @@ export async function getAllProducts(): Promise<Product[]> {
       pricedAt,
     ),
   );
+}
+
+/** Caché corta: un borrado en la base deja de verse al minuto, y el build puede prerenderizar. */
+export async function getAllProducts(): Promise<Product[]> {
+  "use cache";
+  cacheLife({ stale: 30, revalidate: 60, expire: 360 });
+  cacheTag(CATALOG_TAG);
+  return toProducts(await queryProducts(), new Date());
 }
 
 export async function getPerfumesByGender(gender: Exclude<Gender, "unisex">) {

@@ -1,16 +1,26 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
 import { siteConfig } from "@/config/site";
 import { getAllProducts, getBrands, getFeaturedProducts } from "@/lib/catalog";
 import { catalogBestPrice } from "@/lib/pricing-display";
 import type { Product } from "@/lib/types";
 import { whatsappUrl } from "@/lib/whatsapp-url";
 import { Hero } from "@/components/hero/hero";
+import { CatalogFallback } from "@/components/ui/catalog-fallback";
 import { ArrowRightIcon, BoxIcon, ChatIcon, SparkIcon, WhatsAppIcon } from "@/components/icons";
 import { ProductCard } from "@/components/product/product-card";
 import { SectionHeading } from "@/components/ui/section-heading";
 
-export default async function HomePage() {
+export default function HomePage() {
+  return (
+    <Suspense fallback={<CatalogFallback />}>
+      <HomeContent />
+    </Suspense>
+  );
+}
+
+async function HomeContent() {
   const [products, featured, brands] = await Promise.all([getAllProducts(), getFeaturedProducts(), getBrands()]);
   const perfumes = products.filter((p) => p.productType === "perfume");
   const minPrice = Math.min(...products.map((p) => catalogBestPrice(p)));

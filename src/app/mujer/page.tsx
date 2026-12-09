@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { getPerfumesByGender } from "@/lib/catalog";
 import { CatalogExplorer } from "@/components/product/catalog-explorer";
+import { CatalogFallback } from "@/components/ui/catalog-fallback";
 import { PageHero } from "@/components/ui/page-hero";
 
 export const metadata: Metadata = {
@@ -9,8 +11,7 @@ export const metadata: Metadata = {
     "Perfumes de mujer calidad 1.1: Carolina Herrera, Valentino, Lancôme, Kayali, Lattafa y más. Precio por unidad y por mayor.",
 };
 
-export default async function MujerPage() {
-  const products = await getPerfumesByGender("mujer");
+export default function MujerPage() {
   return (
     <>
       <PageHero
@@ -22,7 +23,14 @@ export default async function MujerPage() {
         }
         description="Dulces, florales y gourmand. Aromas que se recuerdan mucho después de que te vas."
       />
-      <CatalogExplorer products={products} />
+      <Suspense fallback={<CatalogFallback />}>
+        <MujerCatalog />
+      </Suspense>
     </>
   );
+}
+
+async function MujerCatalog() {
+  const products = await getPerfumesByGender("mujer");
+  return <CatalogExplorer products={products} />;
 }

@@ -25,7 +25,7 @@ npm run dev
 
 **Panel admin:** proyecto hermano `zylo_parfums_admin` (puerto 3001) con login, CRUD de productos y marcas en Supabase. Tras guardar, invalida la caché de esta web vía `REVALIDATE_SECRET`.
 
-Los productos también se pueden editar desde el Table Editor de Supabase. La tienda consulta el catálogo en cada visita, así que un borrado se ve al recargar. El panel admin además puede invalidar cachés antiguas:
+Los productos también se pueden editar desde el Table Editor de Supabase. La tienda refresca el catálogo cada minuto; un borrado se ve al recargar poco después. El panel admin además puede invalidar esa caché:
 
 ```bash
 curl -X POST https://tu-dominio.com/api/revalidate -H "Authorization: Bearer $REVALIDATE_SECRET"

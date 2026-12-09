@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
 import { getAllProducts, getBrands } from "@/lib/catalog";
+import { CatalogFallback } from "@/components/ui/catalog-fallback";
 import { PageHero } from "@/components/ui/page-hero";
 
 export const metadata: Metadata = {
@@ -9,10 +11,7 @@ export const metadata: Metadata = {
   description: "Explora nuestros perfumes calidad 1.1 por marca: Jean Paul Gaultier, Paco Rabanne, Dior, Lattafa, Armaf y más.",
 };
 
-export default async function MarcasPage() {
-  const [brands, products] = await Promise.all([getBrands(), getAllProducts()]);
-  const coverFor = (brandId: number) => products.find((p) => p.brand.id === brandId && p.imagePath)?.imagePath;
-
+export default function MarcasPage() {
   return (
     <>
       <PageHero
@@ -24,6 +23,18 @@ export default async function MarcasPage() {
         }
         description="Encuentra tu fragancia favorita según la casa que la creó."
       />
+      <Suspense fallback={<CatalogFallback />}>
+        <BrandGrid />
+      </Suspense>
+    </>
+  );
+}
+
+async function BrandGrid() {
+  const [brands, products] = await Promise.all([getBrands(), getAllProducts()]);
+  const coverFor = (brandId: number) => products.find((p) => p.brand.id === brandId && p.imagePath)?.imagePath;
+
+  return (
       <div className="mx-auto mt-12 grid max-w-7xl grid-cols-2 gap-3 px-5 sm:gap-5 sm:px-8 md:grid-cols-3 lg:grid-cols-4">
         {brands.map((brand) => {
           const cover = coverFor(brand.id);
@@ -55,6 +66,5 @@ export default async function MarcasPage() {
           );
         })}
       </div>
-    </>
   );
 }
